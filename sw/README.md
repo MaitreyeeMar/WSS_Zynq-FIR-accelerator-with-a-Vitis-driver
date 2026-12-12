@@ -12,6 +12,20 @@
 make -C sw/ref test
 ```
 
+On Windows there is normally no `gcc`, so run it inside WSL instead (the
+repository is reachable from there under `/mnt/<drive>`):
+
+```
+wsl -d Ubuntu -- bash -lc "cd '/mnt/d/SEM 5/WSS' && make -C sw/ref test"
+```
+
+If WSL is not installed: `wsl --install -d Ubuntu`, then
+`sudo apt install build-essential`. MSYS2 or w64devkit work too; the code is
+plain C99 and needs no libraries beyond the standard one. Vitis is not a
+substitute here -- the self-test reads `vectors/` from a filesystem, which
+the bare-metal target does not have, so the host build is the one that
+proves the C model before it ever reaches the board.
+
 It reads `vectors/` and checks the C reference against the golden outputs,
 checks the fast (int32) reference against the normative one, and checks that
 the C xorshift32 matches the stream pinned in `vectors/prng/`.

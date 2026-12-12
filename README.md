@@ -14,8 +14,19 @@ python scripts/week1_check.py
 
 Standard-library Python 3.8+, no board, no Vivado, no numpy. It checks the
 register map against both headers, regenerates and re-verifies every test
-vector, verifies the interface freeze record, and runs the C golden model if
-a compiler is present.
+vector, verifies the interface freeze record, and builds and runs the C
+golden model when a C compiler is present.
+
+On plain Windows there is usually no C compiler, so the last step reports
+*skipped* rather than pretending to pass. Either run the same command inside
+WSL, or build just the C part there:
+
+```
+wsl -d Ubuntu -- bash -lc "cd '/mnt/d/SEM 5/WSS' && make -C sw/ref test"
+```
+
+Last full run: all five checks pass, 28291 Python checks and 56165 C checks,
+gcc 15.2 with `-Wall -Wextra -Wconversion -pedantic` and no warnings.
 
 ## Status: end of Week 1 (interface freeze)
 
@@ -27,7 +38,7 @@ a compiler is present.
 | Driver API | [`sw/driver/fir_driver.h`](sw/driver/fir_driver.h) -- frozen; implementation is Week 2 |
 | FIR engine sketch | [`docs/fir_engine_sketch.md`](docs/fir_engine_sketch.md) -- complete |
 | Python golden model | [`scripts/golden_model.py`](scripts/golden_model.py) -- complete and exercised |
-| C golden model and shared PRNG | [`sw/ref/`](sw/ref/) -- written, **not yet compiled** (see Honesty below) |
+| C golden model and shared PRNG | [`sw/ref/`](sw/ref/) -- complete; compiles clean and passes 56165 checks |
 | Test vectors | [`vectors/`](vectors/) -- 13 sets generated and verified, 28291 checks |
 | Interface freeze record | [`docs/interface_freeze.md`](docs/interface_freeze.md) -- generated, awaiting signatures |
 | Day-0 check | [`docs/day0_check.md`](docs/day0_check.md) -- **template only; needs the board** |
@@ -87,10 +98,6 @@ survive:
 
 ## Honesty about what is not verified yet
 
-* `sw/ref/*.c` is written and reviewed but has **never been compiled**: there
-  is no C toolchain on the machine it was written on. `week1_check.py` reports
-  this as *skipped*, not as passing. Run `make -C sw/ref test` on any machine
-  with gcc before the Week 1 checkpoint.
 * `rtl/fir_engine.v` and `rtl/fir_axi_lite.v` are sketches: ports and
   behaviour are frozen, the bodies are Week 2 and will not synthesise as they
   stand.
