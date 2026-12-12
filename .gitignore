@@ -1,0 +1,44 @@
+# Vivado / Vitis build output -- never committed; the Tcl script rebuilds it
+*.jou
+*.log
+*.str
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.gen/
+*.srcs/
+*.xpr
+*.sdk/
+vivado*.backup.jou
+vivado*.backup.log
+.Xil/
+xsim.dir/
+webtalk*.jou
+webtalk*.log
+*.wdb
+*.pb
+*.bit
+*.xsa
+hw_platform*/
+vitis-workspace/
+.metadata/
+
+# C build output
+*.o
+*.obj
+*.exe
+*.elf
+sw/ref/test_fir_ref
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

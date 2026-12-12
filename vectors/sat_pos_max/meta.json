@@ -1,0 +1,13 @@
+{
+  "name": "sat_pos_max",
+  "purpose": "Maximum constant input with maximum coefficients. The exact sum is 16*32767*32767 and does NOT fit in int32, so this set also pins down clarification C1 (no wrap-around): every output must saturate to +32767.",
+  "blocks": 1,
+  "n_samples": 256,
+  "n_taps": 16,
+  "coef_gain_sum_abs": 524272,
+  "coef_gain_budget": 32768,
+  "accumulator_min": 1073676289,
+  "accumulator_max": 17178820624,
+  "accumulator_fits_int32": false,
+  "saturated_outputs": 255
+}

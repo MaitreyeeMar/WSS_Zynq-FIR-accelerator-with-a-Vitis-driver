@@ -1,0 +1,13 @@
+{
+  "name": "short_n17",
+  "purpose": "N_SAMPLES = 17: one more than the tap count, so the tap line fills exactly once. Only the first 17 words of IN_BUF are written and only the first 17 of OUT_BUF are read.",
+  "blocks": 1,
+  "n_samples": 17,
+  "n_taps": 16,
+  "coef_gain_sum_abs": 32762,
+  "coef_gain_budget": 32768,
+  "accumulator_min": -51280355,
+  "accumulator_max": 329701554,
+  "accumulator_fits_int32": true,
+  "saturated_outputs": 0
+}

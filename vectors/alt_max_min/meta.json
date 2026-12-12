@@ -1,0 +1,13 @@
+{
+  "name": "alt_max_min",
+  "purpose": "Alternating +32767 / -32768 input with alternating-sign maximum coefficients. The signs line up so that every product has the sign of the newest sample: the output slams against +32767 and -32768 on alternate samples, which is saturation in both directions plus a full-scale sign check.",
+  "blocks": 1,
+  "n_samples": 256,
+  "n_taps": 16,
+  "coef_gain_sum_abs": 524272,
+  "coef_gain_budget": 32768,
+  "accumulator_min": -17179082760,
+  "accumulator_max": 17179082760,
+  "accumulator_fits_int32": false,
+  "saturated_outputs": 255
+}

@@ -1,0 +1,8 @@
+{
+  "name": "prng",
+  "purpose": "Pins the xorshift32 stream used to generate the 1000 on-board random blocks. stream_u32.txt is the first 32 raw 32-bit words; block0/block1 are the first two blocks in the frozen draw order (16 coefficient draws, then 256 sample draws). Note that block0 and block1 are also the first two blocks of random_sim.",
+  "prng": "xorshift32: x ^= x<<13; x ^= x>>17; x ^= x<<5 (32-bit)",
+  "prng_seed": "0x13579BDF",
+  "board_blocks": 1000,
+  "coef_rule": "raw[k] = sign-extended low 16 bits of the draw; if sum|raw| > 32768 then h[k] = sign(raw[k]) * ((|raw[k]| * 32768) / sum|raw|) with integer division truncating toward zero."
+}

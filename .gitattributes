@@ -1,0 +1,25 @@
+# Line endings are normalised to LF in the repository and in the working tree
+# on every platform. The vector files, the models and the freeze record are
+# compared and hashed byte for byte, so a CRLF checkout on Windows would make
+# a fresh clone look stale. The checkers also normalise line endings before
+# comparing, so both halves of that belt-and-braces have to fail before a
+# clone breaks.
+* text=auto eol=lf
+
+*.hex   text eol=lf
+*.v     text eol=lf
+*.vh    text eol=lf
+*.xdc   text eol=lf
+*.tcl   text eol=lf
+*.py    text eol=lf
+*.c     text eol=lf
+*.h     text eol=lf
+*.md    text eol=lf
+*.json  text eol=lf
+Makefile text eol=lf
+
+# Binaries that may appear later
+*.bit   binary
+*.xsa   binary
+*.png   binary
+*.pdf   binary

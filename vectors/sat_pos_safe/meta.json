@@ -1,0 +1,13 @@
+{
+  "name": "sat_pos_safe",
+  "purpose": "Maximum constant input with h[k] = 0x1000: the exact sum is 2147418112, just inside int32, and the output still saturates. A 32-bit implementation that wraps would still pass this set, so it separates output saturation from accumulator width.",
+  "blocks": 1,
+  "n_samples": 256,
+  "n_taps": 16,
+  "coef_gain_sum_abs": 65536,
+  "coef_gain_budget": 32768,
+  "accumulator_min": 134213632,
+  "accumulator_max": 2147418112,
+  "accumulator_fits_int32": true,
+  "saturated_outputs": 249
+}

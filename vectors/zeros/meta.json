@@ -1,0 +1,13 @@
+{
+  "name": "zeros",
+  "purpose": "All-zero input: the output must be all zeros.",
+  "blocks": 1,
+  "n_samples": 256,
+  "n_taps": 16,
+  "coef_gain_sum_abs": 32762,
+  "coef_gain_budget": 32768,
+  "accumulator_min": 0,
+  "accumulator_max": 0,
+  "accumulator_fits_int32": true,
+  "saturated_outputs": 0
+}

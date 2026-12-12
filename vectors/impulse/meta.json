@@ -1,0 +1,13 @@
+{
+  "name": "impulse",
+  "purpose": "Scaled unit impulse with the reference coefficients: the first 16 outputs reproduce h[0..15] in order, a direct check of tap ordering.",
+  "blocks": 1,
+  "n_samples": 256,
+  "n_taps": 16,
+  "coef_gain_sum_abs": 32762,
+  "coef_gain_budget": 32768,
+  "accumulator_min": -51280355,
+  "accumulator_max": 329701554,
+  "accumulator_fits_int32": true,
+  "saturated_outputs": 0
+}

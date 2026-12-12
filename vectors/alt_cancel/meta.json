@@ -1,0 +1,13 @@
+{
+  "name": "alt_cancel",
+  "purpose": "The same alternating input with all-positive maximum coefficients: eight products cancel eight others, so the output stays small. The opposite failure mode to alt_max_min -- a sign error here shows up as a huge output instead of a small one.",
+  "blocks": 1,
+  "n_samples": 256,
+  "n_taps": 16,
+  "coef_gain_sum_abs": 524272,
+  "coef_gain_budget": 32768,
+  "accumulator_min": -262136,
+  "accumulator_max": 1073676289,
+  "accumulator_fits_int32": true,
+  "saturated_outputs": 0
+}

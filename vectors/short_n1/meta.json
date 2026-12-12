@@ -1,0 +1,13 @@
+{
+  "name": "short_n1",
+  "purpose": "N_SAMPLES = 1: shortest legal block, checks the length register and the pipeline drain.",
+  "blocks": 1,
+  "n_samples": 1,
+  "n_taps": 16,
+  "coef_gain_sum_abs": 32762,
+  "coef_gain_budget": 32768,
+  "accumulator_min": -1769418,
+  "accumulator_max": -1769418,
+  "accumulator_fits_int32": true,
+  "saturated_outputs": 0
+}

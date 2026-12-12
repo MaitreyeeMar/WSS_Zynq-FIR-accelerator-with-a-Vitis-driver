@@ -1,0 +1,13 @@
+{
+  "name": "sat_neg_min",
+  "purpose": "Most negative constant input with h[k] = 0x1000: the steady state accumulator is exactly -2147483648 (INT32_MIN). Boundary case for the accumulator and for negative saturation.",
+  "blocks": 1,
+  "n_samples": 256,
+  "n_taps": 16,
+  "coef_gain_sum_abs": 65536,
+  "coef_gain_budget": 32768,
+  "accumulator_min": -2147483648,
+  "accumulator_max": -134217728,
+  "accumulator_fits_int32": true,
+  "saturated_outputs": 249
+}

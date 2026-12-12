@@ -1,0 +1,13 @@
+{
+  "name": "delay15",
+  "purpose": "Only h[15] is non-zero: the filter is a 15-sample delay. Checks the far end of the tap line and the zeroed state at the start of a block.",
+  "blocks": 1,
+  "n_samples": 256,
+  "n_taps": 16,
+  "coef_gain_sum_abs": 32767,
+  "coef_gain_budget": 32768,
+  "accumulator_min": -32767000,
+  "accumulator_max": 32701466,
+  "accumulator_fits_int32": true,
+  "saturated_outputs": 0
+}
