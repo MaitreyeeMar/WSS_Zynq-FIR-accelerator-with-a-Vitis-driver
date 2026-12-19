@@ -250,8 +250,7 @@ module tb_fir_axi_proto;
         if (errors == 0) begin
             $display("PASS tb_fir_axi_proto: %0d checks", checks);
         end else begin
-            $display("FAIL tb_fir_axi_proto: %0d error(s) out of %0d checks "
-                     "(%0d AXI protocol errors)", errors, checks, axi_errors);
+            $display("FAIL tb_fir_axi_proto: %0d error(s) out of %0d checks (%0d AXI protocol errors)", errors, checks, axi_errors);
         end
         $finish;
     end

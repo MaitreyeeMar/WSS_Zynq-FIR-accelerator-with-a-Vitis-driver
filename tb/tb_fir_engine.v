@@ -136,11 +136,9 @@ module tb_fir_engine;
 
         errors = errors + mismatches;
         if (errors == 0) begin
-            $display("PASS tb_fir_engine %0s: %0d block(s) x %0d samples, "
-                     "cycle_cnt = %0d", setdir, blocks, n, cycle_cnt);
+            $display("PASS tb_fir_engine %0s: %0d block(s) x %0d samples, cycle_cnt = %0d", setdir, blocks, n, cycle_cnt);
         end else begin
-            $display("FAIL tb_fir_engine %0s: %0d error(s), %0d mismatching "
-                     "samples", setdir, errors, mismatches);
+            $display("FAIL tb_fir_engine %0s: %0d error(s), %0d mismatching samples", setdir, errors, mismatches);
         end
         $finish;
     end

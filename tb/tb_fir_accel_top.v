@@ -160,8 +160,7 @@ module tb_fir_accel_top;
                 // OUT_BUF must be sign-extended to 32 bits
                 if (rd[31:16] !== {16{got[15]}}) begin
                     if (mismatches < 5) begin
-                        $display("FAIL: block %0d sample %0d: OUT_BUF not "
-                                 "sign-extended (%h)", b, i, rd);
+                        $display("FAIL: block %0d sample %0d: OUT_BUF not sign-extended (%h)", b, i, rd);
                     end
                     mismatches = mismatches + 1;
                 end
@@ -170,11 +169,9 @@ module tb_fir_accel_top;
 
         errors = errors + mismatches + axi_errors;
         if (errors == 0) begin
-            $display("PASS tb_fir_accel_top %0s: %0d block(s) x %0d samples "
-                     "through AXI4-Lite", setdir, blocks, n);
+            $display("PASS tb_fir_accel_top %0s: %0d block(s) x %0d samples through AXI4-Lite", setdir, blocks, n);
         end else begin
-            $display("FAIL tb_fir_accel_top %0s: %0d error(s) (%0d sample "
-                     "mismatches, %0d AXI errors)",
+            $display("FAIL tb_fir_accel_top %0s: %0d error(s) (%0d sample mismatches, %0d AXI errors)",
                      setdir, errors, mismatches, axi_errors);
         end
         $finish;
