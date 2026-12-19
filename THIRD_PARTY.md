@@ -1,7 +1,7 @@
 # Third-party material
 
 Short version: **no third-party source code is vendored in this repository.**
-Every file under `rtl/`, `tb/`, `sw/`, `scripts/` and `vectors/` was written
+Every file under `rtl/`, `sw/`, `scripts/` and `vectors/` was written
 for this project. What follows is the list of outside work this project
 *depends on* or *is derived from*, so that the distinction is on the record
 rather than assumed.
@@ -12,9 +12,9 @@ rather than assumed.
 |---|---|---|
 | AMD Vivado Design Suite | Proprietary (AMD/Xilinx end-user licence) | Synthesis, implementation, bitstream, timing and utilization reports. Not redistributed; no AMD-generated source is committed. |
 | AMD Vitis | Proprietary | Bare-metal application build and debug (Week 2 onwards). |
-| AMD AXI Verification IP | Proprietary, shipped with Vivado | Protocol checking of the AXI4-Lite slave in `xsim`. Instantiated from the Vivado IP catalogue, never copied into `rtl/` or `tb/`. |
-| Icarus Verilog | GPL-2.0-or-later | Open-source simulator used for the vector regression in CI and on a development machine without Vivado. Used as a tool; nothing is linked against it, so it does not affect this project's licence. |
-| GCC, GNU Make, Python 3 (standard library only) | GPL / PSF | Building and running the C reference, the driver tests and the generators. |
+| AMD AXI Verification IP | Proprietary, shipped with Vivado | Protocol checking of the AXI4-Lite slave in `xsim`, in Member A's half. Instantiated from the Vivado IP catalogue, never copied into any source directory. |
+| Icarus Verilog | GPL-2.0-or-later | Open-source simulator used for the Verilog vector regression in Member A's half. Not used in this repository, which contains no Verilog modules to simulate. Used as a tool; nothing is linked against it, so it does not affect this project's licence. |
+| GCC, Clang/LLVM, GNU Make, Python 3 (standard library only) | GPL / Apache-2.0-with-LLVM-exception / PSF | Building and running the C reference, the driver tests and the generators. Clang's AddressSanitizer and UndefinedBehaviorSanitizer are used in CI as tools; nothing from them is redistributed. |
 
 ## Specifications and documentation referenced
 

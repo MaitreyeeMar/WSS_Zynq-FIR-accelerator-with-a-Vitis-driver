@@ -2,14 +2,16 @@
 
 | Directory | Contents | Week |
 |---|---|---|
-| `driver/` | `fir_regs.h` (register map, software view) and `fir_driver.h` (API). Both frozen in Week 1. `fir_driver.c` is Week 2. | 1, 2 |
-| `ref/` | The C golden model (`fir_ref.*`), the shared PRNG (`prng.*`) and the host self-test (`test_fir_ref.c`). | 1 |
-| `app/` | The Vitis bare-metal application: vector runs, the 1000-block check, and the timing harness. | 2 to 4 |
+| `driver/` | `fir_regs.h` (register map, software view) and `fir_driver.h` (API), both frozen in Week 1; `fir_driver.c`, the driver itself. | 1, 2 |
+| `ref/` | The C golden model (`fir_ref.*`), the shared PRNG (`prng.*`), the hex vector reader (`vecio.*`) and the host self-test (`test_fir_ref.c`). | 1 |
+| `sim/` | A C model of the IP (`fir_sim_dev.*`) and the tests that run the **unmodified** driver against it (`test_driver_sim.c`). | 2 |
+| `app/` | The Vitis bare-metal application: vector runs, the 1000-block check, and the timing harness. Not started -- it needs Vitis and the exported hardware platform. | 3 to 4 |
 
-## Running the C self-test on a host
+## Running the tests on a host
 
 ```
-make -C sw/ref test
+make -C sw/ref test     # the C golden model against the committed vectors
+make -C sw/sim test     # the unmodified driver against the C model of the IP
 ```
 
 On Windows there is normally no `gcc`, so run it inside WSL instead (the
@@ -36,3 +38,19 @@ The acceptance criteria require the same driver source, unmodified, to pass
 the simulation tests and run on the board. That is why `fir_driver.h` takes a
 base address rather than reading a BSP constant, keeps `volatile` inside two
 inline accessors, and depends on nothing but `<stdint.h>`.
+
+It is checked rather than asserted. CI compiles `fir_driver.c` -- one file,
+no `#ifdef` in the `.c` at all -- for both targets under three language
+standards and two compilers with warnings as errors:
+
+```
+gcc -std=c99 -Wall -Wextra -Wconversion -pedantic -Werror -I sw/driver \
+    -c sw/driver/fir_driver.c                      # the board build
+gcc ... -DFIR_MMIO_HOOK -c sw/driver/fir_driver.c  # the simulation build
+```
+
+The only difference between the two is which definition of `fir_rd32` and
+`fir_wr32` the header hands it: the memory-mapped inline accessors, or
+external declarations that `sw/sim/fir_sim_dev.c` satisfies. The board build
+is the default, so forgetting the macro gives real MMIO rather than a silent
+simulation.

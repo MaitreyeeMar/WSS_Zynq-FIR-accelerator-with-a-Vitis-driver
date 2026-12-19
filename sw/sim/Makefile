@@ -8,7 +8,7 @@
 # identical source.
 
 CC       ?= gcc
-CFLAGS   ?= -std=c99 -O2 -Wall -Wextra -pedantic
+CFLAGS   ?= -std=c99 -O2 -Wall -Wextra -Wconversion -pedantic
 CPPFLAGS += -I../driver -I../ref -DFIR_MMIO_HOOK
 ROOT     := ../..
 

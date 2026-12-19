@@ -20,8 +20,9 @@
  * offsets reading zero, and CYCLE_CNT.
  *
  * It does not model the AXI4-Lite protocol at all -- there is no bus here.
- * Handshakes, wait states and the one-cycle block RAM read latency are
- * verified in the Verilog testbenches under tb/.
+ * Handshakes, wait states and the one-cycle block RAM read latency can only
+ * be verified in Verilog, against the real slave; that is Member A's
+ * testbenches, and it is not done in this repository.
  *==========================================================================*/
 #ifndef FIR_SIM_DEV_H_
 #define FIR_SIM_DEV_H_

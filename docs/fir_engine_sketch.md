@@ -3,10 +3,13 @@
 Design intent for the hardware, written in Week 1 before the RTL so that the
 register map freeze was made with a real implementation in mind.
 
-**Week 2 update:** the RTL now exists and matches this sketch. Cycle counts
-in section 4 are measured in simulation. Resource, timing and power numbers
-are still estimates and are still labelled as such: they need Vivado, in
-Weeks 3 and 4.
+**Status.** This document is design intent only. The RTL it describes is
+Member A's Week 2 deliverable and is committed in his half of the submission,
+not here (see the README's "Scope"), so **every number in this document is an
+estimate or a prediction** -- cycle counts included. Resource, timing and
+power numbers additionally need Vivado, in Weeks 3 and 4. The ports and the
+register map in sections 6 and 7 are frozen and are the part the hardware is
+held to; `rtl/fir_regs.vh` in this repository is their machine-readable form.
 
 Companion documents: [`kernel_definition.md`](kernel_definition.md) (what the
 hardware must compute) and [`register_map.md`](register_map.md) (how software
@@ -130,11 +133,13 @@ cycles  =  n  +  10      (n in RUN, 9 draining the pipeline, 1 in FINISH)
         =  266           for a full 256-sample block
 ```
 
-**Measured, not estimated.** `CYCLE_CNT` reads 266 for a 256-sample block and
-11 for a one-sample block in every simulation run; see
-`results/sim/tb_fir_accel_top_*.log` and `results/sim/tb_fir_axi_proto.log`.
-At 100 MHz that is **2.66 us** of compute. The Week 1 sketch predicted 267;
-the difference is one handshake cycle that the FSM does not spend.
+At 100 MHz that would be **2.66 us** of compute. This is still a *prediction*
+in this document, not a measurement: the implementation and its simulation
+logs are Member A's half and are not in this repository, so nothing here
+entitles us to quote a measured `CYCLE_CNT`. The number to compare against is
+whatever Member A's testbenches report; if his engine spends a handshake
+cycle this sketch does not, the count will differ by one or two and the
+sketch is what was wrong.
 
 ## 5. Control FSM
 
@@ -197,13 +202,18 @@ a handshake bug shows up as a failing testbench and not as a hung processor.
 
 ## 7. Module list
 
-| Module | File | Contents |
-|---|---|---|
-| `fir_accel_top` | `rtl/fir_accel_top.v` | the IP: slave + buffers + engine |
-| `fir_axi_lite` | `rtl/fir_axi_lite.v` | channels, decode, register file |
-| `fir_engine` | `rtl/fir_engine.v` | tap line, multipliers, tree, FSM |
-| `fir_bram` | `rtl/fir_bram.v` | inferred true dual-port 256 x 16 RAM |
-| (shared) | `rtl/fir_regs.vh` | offsets, bit positions, kernel constants |
+The implementation of the first four is Member A's deliverable and is not in
+this repository; only the shared header is, because it is part of the frozen
+interface. The file names are the ones the sketch assumes, so that the
+freeze record and this document still describe the same thing.
+
+| Module | File | Contents | Here? |
+|---|---|---|---|
+| `fir_accel_top` | `rtl/fir_accel_top.v` | the IP: slave + buffers + engine | no, Member A |
+| `fir_axi_lite` | `rtl/fir_axi_lite.v` | channels, decode, register file | no, Member A |
+| `fir_engine` | `rtl/fir_engine.v` | tap line, multipliers, tree, FSM | no, Member A |
+| `fir_bram` | `rtl/fir_bram.v` | inferred true dual-port 256 x 16 RAM | no, Member A |
+| (shared) | `rtl/fir_regs.vh` | offsets, bit positions, kernel constants | **yes, frozen** |
 
 Coefficients cross from the slave to the engine as one flattened
 `16 x 16 = 256`-bit bus, which keeps the port list Verilog-2001 clean and
@@ -265,7 +275,7 @@ Written down now so that the measurements can contradict them.
 
 | Quantity | Prediction | Basis |
 |---|---|---|
-| Hardware compute | ~267 cycles, 2.67 us | section 4. **Measured: 266 cycles, 2.66 us.** |
+| Hardware compute | ~267 cycles, 2.67 us | section 4, n + 10 cycles plus one handshake. To be confirmed against Member A's `CYCLE_CNT`. |
 | Software reference | 8 to 15 us per block | 4096 multiply-accumulates on a 650-667 MHz Cortex-A9, caches on |
 | Compute-only speed-up | 3x to 6x | the two above |
 | End-to-end speed-up | **below 1** | 531 AXI4-Lite transactions move 512 payload bytes; the 256 output reads are non-posted and each stalls the processor |

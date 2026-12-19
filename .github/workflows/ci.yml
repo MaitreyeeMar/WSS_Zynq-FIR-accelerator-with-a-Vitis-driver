@@ -1,12 +1,17 @@
-# Continuous checks for the T-1 FIR accelerator.
+# Continuous checks for the T-1 FIR accelerator (software half).
 #
 # Everything here runs without Vivado and without a board, which is the point:
 # it is the simulation substitute for the Day-0 hardware check, and it is the
 # evidence that the repository is reproducible from a fresh clone.
 #
-# Vivado-only work -- synthesis, implementation, timing, utilization, power,
-# and the AXI Verification IP run -- happens in Week 3 and 4 on a machine with
-# the tools, and its reports are committed under results/.
+# This workflow checks Member B's work only: the frozen interface, the golden
+# model, the vectors, the C reference, and the driver against the C device
+# model. The hardware half -- the engine, the AXI4-Lite slave, the Verilog
+# testbenches and their logs -- is Member A's and is not in this repository
+# half; when it lands, a Verilog regression step belongs here next to these.
+#
+# Vivado-only work -- synthesis, implementation, timing, utilization and power
+# -- happens in Week 3 and 4 on a machine with the tools.
 
 name: checks
 
@@ -18,20 +23,15 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Icarus Verilog
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq iverilog
-          iverilog -V | head -1
-
       - name: Tool versions
         run: |
           gcc --version | head -1
+          clang --version | head -1
           python3 --version
           make --version | head -1
 
@@ -41,13 +41,34 @@ jobs:
       - name: Simulation driver tests (unmodified driver vs the C model)
         run: make -C sw/sim test
 
-      - name: Verilog regression (engine, whole IP, AXI protocol)
-        run: python3 scripts/run_sim.py
+      # The acceptance criteria require the SAME driver source, unmodified, to
+      # serve both the simulation tests and the board. This step is that claim
+      # made checkable: one source file, compiled for both targets and under
+      # three language standards, warnings as errors. The board build is the
+      # default one -- the memory-mapped accessors in fir_driver.h -- and the
+      # simulation build differs only by -DFIR_MMIO_HOOK.
+      - name: Driver compiles unmodified for both targets
+        run: |
+          set -e
+          W="-Wall -Wextra -Wconversion -pedantic -Werror -O2 -I sw/driver"
+          for std in c99 c11 c17; do
+            for cc in gcc clang; do
+              $cc -std=$std $W                 -c -o /tmp/board_${cc}_${std}.o sw/driver/fir_driver.c
+              $cc -std=$std $W -DFIR_MMIO_HOOK -c -o /tmp/sim_${cc}_${std}.o   sw/driver/fir_driver.c
+              echo "$cc -std=$std: both targets compile"
+            done
+          done
 
-      - name: Upload simulation logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: simulation-logs
-          path: results/sim/
-          if-no-files-found: warn
+      # The same two suites again under a second compiler and under the
+      # address and undefined-behaviour sanitizers. The driver indexes
+      # caller-supplied buffers and shifts signed values, so this is where a
+      # stray index or an undefined shift shows up rather than in the results.
+      - name: Rebuild under clang with sanitizers
+        run: |
+          make -C sw/ref clean
+          make -C sw/sim clean
+          make -C sw/ref  test CC=clang CFLAGS="-std=c11 -Wall -Wextra -Wconversion -pedantic -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+          make -C sw/sim  test CC=clang CFLAGS="-std=c11 -Wall -Wextra -Wconversion -pedantic -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+        env:
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+          ASAN_OPTIONS: detect_leaks=1

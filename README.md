@@ -6,50 +6,69 @@ measurement of what the accelerator actually buys.
 
 SSA IIT Bombay winter project T-1. Team of 2.
 
+## Scope of this repository
+
+This repository holds the **software half of the project, Member B's work**,
+plus the interface documents both members own jointly. The hardware half --
+the FIR engine RTL, the AXI4-Lite slave, the Verilog testbenches and their
+simulation logs -- is **Member A's (Yugratna's) work and is committed by him
+under his own account**, so that each half of the submission is visibly the
+work of the member responsible for it.
+
+What that means for reading this repository: every claim below is about
+software, and the hardware claims that were briefly made here in an earlier
+commit have been removed along with the files, rather than left standing
+without their evidence. The frozen interface -- the register map as a Verilog
+header in [`rtl/fir_regs.vh`](rtl/fir_regs.vh), the same map as a C header in
+[`sw/driver/fir_regs.h`](sw/driver/fir_regs.h), and the engine sketch in
+[`docs/fir_engine_sketch.md`](docs/fir_engine_sketch.md) -- stays here because
+both members agreed and signed it; the Verilog header is the contract the
+hardware must meet, not an implementation of it.
+
 ## Running everything
 
 ```
 python scripts/week1_check.py     # register map, vectors, freeze record, C model
-python scripts/run_sim.py         # the Verilog regression: 27 runs
+make -C sw/ref test               # the C golden model against the committed vectors
 make -C sw/sim test               # the unmodified driver against a C model of the IP
 ```
 
-No board, no Vivado, no numpy. Python 3.8+ and the standard library for the
-first; `iverilog` for the second (`sudo apt install -y iverilog`); `gcc` for
-the third. All three run on every push, in
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml), so the state of the
-repository is a dated public log rather than a claim in this file.
+No board, no Vivado, no numpy, no pip install. Python 3.8+ and the standard
+library for the first; `gcc` or `clang` and `make` for the other two. All of
+them run on every push, in
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) -- twice, the second
+time under clang with the address and undefined-behaviour sanitizers and
+`-Werror` -- so the state of the repository is a dated public log rather than
+a claim in this file. The same workflow also compiles `fir_driver.c`
+unmodified for both the board and the simulation hook, under three language
+standards and two compilers, which is the "same unmodified driver source"
+acceptance criterion checked rather than asserted.
 
-On plain Windows there is no C compiler and no simulator, so those steps
-report *skipped* rather than pretending to pass. Run them inside WSL:
+On plain Windows there is no C compiler, so the C steps report *skipped*
+rather than pretending to pass. Run them inside WSL:
 
 ```
 wsl -d Ubuntu -- bash -lc "cd '/mnt/d/SEM 5/WSS' && make -C sw/sim test"
 ```
 
-Last full run (CI 50449906919, 19 December 2026): **27/27 simulation runs,
-5/5 Week 1 checks, 56165 C golden-model checks and 28319 driver checks, all
-passing**, gcc with `-Wall -Wextra -Wconversion -pedantic` and no warnings.
-
 ## Status: end of Week 2
 
-| Deliverable | Week | State |
-|---|---|---|
-| Kernel definition, with the ambiguities resolved in writing | 1 | [`docs/kernel_definition.md`](docs/kernel_definition.md) -- complete, **awaiting signatures** |
-| AXI4-Lite register map | 1 | [`docs/register_map.md`](docs/register_map.md) -- complete, **awaiting signatures** |
-| Register map as RTL and C headers, machine-checked against the document | 1 | [`rtl/fir_regs.vh`](rtl/fir_regs.vh), [`sw/driver/fir_regs.h`](sw/driver/fir_regs.h) -- passing |
-| Test vectors | 1 | [`vectors/`](vectors/) -- 13 sets, 28291 checks |
-| Python and C golden models | 1 | [`scripts/golden_model.py`](scripts/golden_model.py), [`sw/ref/`](sw/ref/) -- 56165 C checks pass |
-| Interface freeze record (now v1.1) | 1 | [`docs/interface_freeze.md`](docs/interface_freeze.md) -- generated, **awaiting signatures** |
-| **FIR engine RTL** | 2 | [`rtl/fir_engine.v`](rtl/fir_engine.v) -- complete; 13/13 vector sets pass |
-| **AXI4-Lite slave RTL** | 2 | [`rtl/fir_axi_lite.v`](rtl/fir_axi_lite.v) -- complete; 34/34 protocol checks pass |
-| **Whole IP** | 2 | [`rtl/fir_accel_top.v`](rtl/fir_accel_top.v) -- 13/13 sets pass through AXI, including 100 random blocks |
-| **Testbenches** | 2 | [`tb/`](tb/) -- engine, whole IP, protocol; logs in [`results/sim/`](results/sim/) |
-| **Driver** | 2 | [`sw/driver/fir_driver.c`](sw/driver/fir_driver.c) -- complete |
-| **Simulation driver tests** | 2 | [`sw/sim/`](sw/sim/) -- the unmodified driver against a C model of the IP, 28319 checks pass |
-| Day-0 check | 1 | [`docs/day0_check.md`](docs/day0_check.md) -- simulation substitute **done and logged**; the board half still needs a board |
-| Vitis application, block design, bitstream | 3 | not started |
-| Timing, resources, power, speed-up measurements | 4 | not started |
+| Deliverable | Owner | Week | State |
+|---|---|---|---|
+| Kernel definition, with the ambiguities resolved in writing | both | 1 | [`docs/kernel_definition.md`](docs/kernel_definition.md) -- complete, **awaiting signatures** |
+| AXI4-Lite register map | both | 1 | [`docs/register_map.md`](docs/register_map.md) -- complete, **awaiting signatures** |
+| Register map as RTL and C headers, machine-checked against the document | both | 1 | [`rtl/fir_regs.vh`](rtl/fir_regs.vh), [`sw/driver/fir_regs.h`](sw/driver/fir_regs.h) -- passing |
+| Interface freeze record (now v1.1) | both | 1 | [`docs/interface_freeze.md`](docs/interface_freeze.md) -- generated, **awaiting signatures** |
+| FIR engine sketch, ports frozen | A | 1 | [`docs/fir_engine_sketch.md`](docs/fir_engine_sketch.md) -- complete |
+| Test vectors | B | 1 | [`vectors/`](vectors/) -- 13 sets, 28291 checks |
+| Python and C golden models | B | 1 | [`scripts/golden_model.py`](scripts/golden_model.py), [`sw/ref/`](sw/ref/) -- 56165 C checks pass |
+| **C software reference** | B | 2 | [`sw/ref/fir_ref.c`](sw/ref/fir_ref.c) -- complete; compiled by two compilers, no warnings |
+| **Driver** | B | 2 | [`sw/driver/fir_driver.c`](sw/driver/fir_driver.c) -- complete against the frozen API |
+| **Simulation driver tests** | B | 2 | [`sw/sim/`](sw/sim/) -- the unmodified driver against a C model of the IP |
+| FIR engine RTL, AXI4-Lite slave, testbenches, simulation logs | A | 2 | **not in this repository** -- see "Scope" above |
+| Day-0 check | both | 1 | [`docs/day0_check.md`](docs/day0_check.md) -- software substitute done and logged; the board half still needs a board |
+| Vitis application, block design, bitstream | A and B | 3 | not started; needs Vivado, Vitis and a board |
+| Timing, resources, power, speed-up measurements | A and B | 4 | not started |
 
 ## The kernel
 
@@ -76,19 +95,54 @@ enough to reach the int32 boundary has already saturated the 16-bit output.
 
 ```
 docs/       kernel definition, register map, engine sketch, Day-0 log, freeze record
-rtl/        fir_regs.vh (frozen), fir_bram.v (done), engine and slave sketches
-tb/         testbenches (Week 2)
+rtl/        fir_regs.vh -- the frozen register map as a Verilog header
 vectors/    generated test vectors, one directory per set, plus a C header
-sw/driver/  register map and driver API headers (frozen), driver (Week 2)
-sw/ref/     C golden model, shared PRNG, host self-test
+sw/driver/  the driver: frozen headers (fir_regs.h, fir_driver.h) and fir_driver.c
+sw/ref/     C golden model, shared PRNG, hex vector reader, host self-test
+sw/sim/     C model of the IP, and the driver tests that run against it
 scripts/    golden model, vector generator, the checkers
 results/    logs, reports, plots (Weeks 1 to 4)
 report/     the final three-page report (Week 4)
 ```
 
-## Verification, Week 1
+## How the driver is tested without hardware
 
-Three layers, so that a mistake has to be made the same way more than once to
+The driver source that will run on the board is the source that is tested
+here -- not a copy, not a rewrite. The single difference is a compile-time
+hook. [`sw/driver/fir_driver.h`](sw/driver/fir_driver.h) defines the two
+register accessors as inline memory-mapped loads and stores normally, and
+leaves them as plain declarations when `FIR_MMIO_HOOK` is defined:
+
+```c
+#ifdef FIR_MMIO_HOOK
+uint32_t fir_rd32(uintptr_t base, uint32_t offset);
+void     fir_wr32(uintptr_t base, uint32_t offset, uint32_t value);
+#else
+static inline uint32_t fir_rd32(uintptr_t base, uint32_t offset)
+{ return *(volatile uint32_t *)(base + offset); }
+...
+#endif
+```
+
+`sw/sim` compiles [`fir_driver.c`](sw/driver/fir_driver.c) with that macro and
+links it against [`sw/sim/fir_sim_dev.c`](sw/sim/fir_sim_dev.c), a C model of
+the IP that answers those two calls. The model is not a block of memory: it
+enforces the register map's rules, so the tests can check behaviour that
+memory could never show -- a write to a configuration register while the core
+is busy is *rejected and sets the sticky error bit*, `START` while busy is
+rejected, `N_SAMPLES` out of range is rejected, `OUT_BUF` reads sign-extend,
+`CTRL` and `IN_BUF` read back zero, and `BUSY` stays set for a few polls so
+that the driver's wait loop genuinely runs instead of finding `DONE` already
+set on the first read.
+
+This is the honest limit of it: the model implements the register map as
+*written*, so these tests prove the driver obeys the contract, and prove
+nothing about whether the hardware obeys it. That second half is Member A's
+testbenches against the same vectors, and ultimately the board.
+
+## Verification layers
+
+Three, so that a mistake has to be made the same way more than once to
 survive:
 
 1. **The generator** writes `vectors/` from `scripts/golden_model.py`.
@@ -103,17 +157,26 @@ survive:
    header and the C header and compares all three, which is the acceptance
    criteria's table cross-check done by a program rather than by eye.
 
+The C reference in `sw/ref` is then a fourth, independently written model in
+a different language, and `sw/sim` checks the driver against the register map
+rather than against memory.
+
 ## Honesty about what is not verified yet
 
-* **Nothing has been synthesised.** The RTL passes simulation; it has never
-  been through Vivado, so timing closure, utilization and power are still
-  the Week 1 estimates in `docs/fir_engine_sketch.md`, labelled as estimates.
+* **Nothing has been synthesised, and the RTL is not here.** Utilization,
+  timing closure and power are still the Week 1 estimates in
+  `docs/fir_engine_sketch.md`, labelled as estimates.
 * **Nothing has run on a board.** No board has been confirmed. The Day-0
-  simulation substitute is done and logged, but every wall-clock number, the
+  software substitute is done and logged, but every wall-clock number, the
   cache setting and the real AXI latency still need hardware.
-* The AXI protocol checking is done by **our own** master BFM, not by AMD's
-  AXI Verification IP, which has assertions ours does not. That run is
-  Week 3.
+* **The driver has never driven real hardware**, only a C model of the
+  register map. If the hardware and the model disagree, these tests pass and
+  the board fails; that is what Week 3 is for.
+* **The Vitis application does not exist yet.** It needs Vitis and the
+  exported hardware platform from Member A, neither of which we have. The
+  driver it will call is finished and tested.
+* The AXI protocol checking is done by **our own** code, not by AMD's AXI
+  Verification IP, which has assertions ours does not. That run is Week 3.
 * Section 11 of the engine sketch writes the Week 4 predictions down in
   advance, including the prediction that the end-to-end speed-up will be
   **below 1**, so that the measurements can contradict them.
@@ -135,6 +198,6 @@ record, and both must be able to explain the whole project in the demo.
 |---|---|
 | Week 1, days 1-2 | Install, Day-0 check, AXI4-Lite reading |
 | Week 1, days 3-5 | Kernel definition, register map, engine sketch, golden model and vectors. Interface freeze; mentor checkpoint 1 -- done |
-| Week 2 | **Engine and slave RTL with all vector sets passing in simulation; C reference, driver, simulation driver tests -- done** |
-| Week 3 | Block design, constraints, bitstream, same driver on the board; 1000-block test; timing closure at 100 MHz |
+| Week 2 | **Member B: C reference, driver, simulation driver tests -- done.** Member A: engine and slave RTL with all vector sets passing in simulation -- in his repository half |
+| Week 3 | Block design, constraints, bitstream, Vitis application, same driver on the board; 1000-block test; timing closure at 100 MHz |
 | Week 4 | Measurements, resources and power; rebuild from a fresh clone; report and demo |
