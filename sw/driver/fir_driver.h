@@ -6,7 +6,9 @@
  * BSP. Only the register accessors touch hardware, and they are the only
  * place `volatile` appears.
  *
- * STATUS: header frozen in Week 1, fir_driver.c is Week 2.
+ * STATUS: frozen v1.1. v1.0 was the Week 1 freeze; v1.1 adds the optional
+ * FIR_MMIO_HOOK compile-time indirection used only by the host-side driver
+ * tests. No register offset, bit field or function signature changed.
  *==========================================================================*/
 #ifndef FIR_DRIVER_H_
 #define FIR_DRIVER_H_
@@ -30,7 +32,21 @@ typedef enum {
 
 /* ---- raw register access ---------------------------------------------- */
 /* `base` is the address the Vivado address editor assigned to the IP. The
- * driver never stores it in a global, so two instances can coexist. */
+ * driver never stores it in a global, so two instances can coexist.
+ *
+ * These two functions are the ONLY place the driver touches hardware. The
+ * board build gets the inline memory-mapped versions. A host test build may
+ * define FIR_MMIO_HOOK and supply its own pair, which lets a model of the IP
+ * implement the register semantics synchronously -- see sw/sim/. Nothing
+ * else in the driver changes between the two builds: fir_driver.c is
+ * compiled from the identical source either way. */
+
+#ifdef FIR_MMIO_HOOK
+
+uint32_t fir_rd32(uintptr_t base, uint32_t offset);
+void     fir_wr32(uintptr_t base, uint32_t offset, uint32_t value);
+
+#else
 
 static inline uint32_t fir_rd32(uintptr_t base, uint32_t offset)
 {
@@ -41,6 +57,8 @@ static inline void fir_wr32(uintptr_t base, uint32_t offset, uint32_t value)
 {
     *(volatile uint32_t *)(base + offset) = value;
 }
+
+#endif /* FIR_MMIO_HOOK */
 
 /* ---- the API named in the project brief -------------------------------- */
 

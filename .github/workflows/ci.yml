@@ -1,0 +1,53 @@
+# Continuous checks for the T-1 FIR accelerator.
+#
+# Everything here runs without Vivado and without a board, which is the point:
+# it is the simulation substitute for the Day-0 hardware check, and it is the
+# evidence that the repository is reproducible from a fresh clone.
+#
+# Vivado-only work -- synthesis, implementation, timing, utilization, power,
+# and the AXI Verification IP run -- happens in Week 3 and 4 on a machine with
+# the tools, and its reports are committed under results/.
+
+name: checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq iverilog
+          iverilog -V | head -1
+
+      - name: Tool versions
+        run: |
+          gcc --version | head -1
+          python3 --version
+          make --version | head -1
+
+      - name: Week 1 checks (register map, vectors, freeze record, C model)
+        run: python3 scripts/week1_check.py
+
+      - name: Simulation driver tests (unmodified driver vs the C model)
+        run: make -C sw/sim test
+
+      - name: Verilog regression (engine, whole IP, AXI protocol)
+        run: python3 scripts/run_sim.py
+
+      - name: Upload simulation logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulation-logs
+          path: results/sim/
+          if-no-files-found: warn
