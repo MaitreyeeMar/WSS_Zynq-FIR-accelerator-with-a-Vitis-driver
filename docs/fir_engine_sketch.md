@@ -1,9 +1,12 @@
 # FIR engine sketch (Member A, Week 1)
 
-Design intent for the hardware, written before the RTL so that the register
-map freeze is made with a real implementation in mind. Nothing here is
-measured: every number is an estimate, labelled as such, to be replaced by
-Vivado reports in Weeks 3 and 4.
+Design intent for the hardware, written in Week 1 before the RTL so that the
+register map freeze was made with a real implementation in mind.
+
+**Week 2 update:** the RTL now exists and matches this sketch. Cycle counts
+in section 4 are measured in simulation. Resource, timing and power numbers
+are still estimates and are still labelled as such: they need Vivado, in
+Weeks 3 and 4.
 
 Companion documents: [`kernel_definition.md`](kernel_definition.md) (what the
 hardware must compute) and [`register_map.md`](register_map.md) (how software
@@ -120,16 +123,18 @@ catch this if it is got wrong.
 Latency L = 9 cycles from issuing an address to the output word landing.
 Throughput is one sample per clock: the tap line advances every cycle.
 
-**Estimated** cycles for a block of *n* samples:
+Cycles for a block of *n* samples:
 
 ```
-cycles  =  n  +  L  +  2 (start handshake and done flag)
-        =  256 + 9 + 2  =  267   for a full block
+cycles  =  n  +  10      (n in RUN, 9 draining the pipeline, 1 in FINISH)
+        =  266           for a full 256-sample block
 ```
 
-At 100 MHz that is **2.67 us** of compute, which is the number `CYCLE_CNT`
-should report. Anything much larger in Week 3 means the FSM is stalling where
-it should not.
+**Measured, not estimated.** `CYCLE_CNT` reads 266 for a 256-sample block and
+11 for a one-sample block in every simulation run; see
+`results/sim/tb_fir_accel_top_*.log` and `results/sim/tb_fir_axi_proto.log`.
+At 100 MHz that is **2.66 us** of compute. The Week 1 sketch predicted 267;
+the difference is one handshake cycle that the FSM does not spend.
 
 ## 5. Control FSM
 
@@ -260,7 +265,7 @@ Written down now so that the measurements can contradict them.
 
 | Quantity | Prediction | Basis |
 |---|---|---|
-| Hardware compute | ~267 cycles, 2.67 us | section 4 |
+| Hardware compute | ~267 cycles, 2.67 us | section 4. **Measured: 266 cycles, 2.66 us.** |
 | Software reference | 8 to 15 us per block | 4096 multiply-accumulates on a 650-667 MHz Cortex-A9, caches on |
 | Compute-only speed-up | 3x to 6x | the two above |
 | End-to-end speed-up | **below 1** | 531 AXI4-Lite transactions move 512 payload bytes; the 256 output reads are non-posted and each stalls the processor |

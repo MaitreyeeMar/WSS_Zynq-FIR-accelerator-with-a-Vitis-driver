@@ -6,43 +6,50 @@ measurement of what the accelerator actually buys.
 
 SSA IIT Bombay winter project T-1. Team of 2.
 
-## One command
+## Running everything
 
 ```
-python scripts/week1_check.py
+python scripts/week1_check.py     # register map, vectors, freeze record, C model
+python scripts/run_sim.py         # the Verilog regression: 27 runs
+make -C sw/sim test               # the unmodified driver against a C model of the IP
 ```
 
-Standard-library Python 3.8+, no board, no Vivado, no numpy. It checks the
-register map against both headers, regenerates and re-verifies every test
-vector, verifies the interface freeze record, and builds and runs the C
-golden model when a C compiler is present.
+No board, no Vivado, no numpy. Python 3.8+ and the standard library for the
+first; `iverilog` for the second (`sudo apt install -y iverilog`); `gcc` for
+the third. All three run on every push, in
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml), so the state of the
+repository is a dated public log rather than a claim in this file.
 
-On plain Windows there is usually no C compiler, so the last step reports
-*skipped* rather than pretending to pass. Either run the same command inside
-WSL, or build just the C part there:
+On plain Windows there is no C compiler and no simulator, so those steps
+report *skipped* rather than pretending to pass. Run them inside WSL:
 
 ```
-wsl -d Ubuntu -- bash -lc "cd '/mnt/d/SEM 5/WSS' && make -C sw/ref test"
+wsl -d Ubuntu -- bash -lc "cd '/mnt/d/SEM 5/WSS' && make -C sw/sim test"
 ```
 
-Last full run: all five checks pass, 28291 Python checks and 56165 C checks,
-gcc 15.2 with `-Wall -Wextra -Wconversion -pedantic` and no warnings.
+Last full run (CI 50449906919, 19 December 2026): **27/27 simulation runs,
+5/5 Week 1 checks, 56165 C golden-model checks and 28319 driver checks, all
+passing**, gcc with `-Wall -Wextra -Wconversion -pedantic` and no warnings.
 
-## Status: end of Week 1 (interface freeze)
+## Status: end of Week 2
 
-| Deliverable | State |
-|---|---|
-| Kernel definition, with the ambiguities resolved in writing | [`docs/kernel_definition.md`](docs/kernel_definition.md) -- complete, awaiting signatures |
-| AXI4-Lite register map | [`docs/register_map.md`](docs/register_map.md) -- complete, awaiting signatures |
-| Register map as RTL and C headers, machine-checked against the document | [`rtl/fir_regs.vh`](rtl/fir_regs.vh), [`sw/driver/fir_regs.h`](sw/driver/fir_regs.h) -- checked, passing |
-| Driver API | [`sw/driver/fir_driver.h`](sw/driver/fir_driver.h) -- frozen; implementation is Week 2 |
-| FIR engine sketch | [`docs/fir_engine_sketch.md`](docs/fir_engine_sketch.md) -- complete |
-| Python golden model | [`scripts/golden_model.py`](scripts/golden_model.py) -- complete and exercised |
-| C golden model and shared PRNG | [`sw/ref/`](sw/ref/) -- complete; compiles clean and passes 56165 checks |
-| Test vectors | [`vectors/`](vectors/) -- 13 sets generated and verified, 28291 checks |
-| Interface freeze record | [`docs/interface_freeze.md`](docs/interface_freeze.md) -- generated, awaiting signatures |
-| Day-0 check | [`docs/day0_check.md`](docs/day0_check.md) -- **template only; needs the board** |
-| RTL | [`rtl/`](rtl/) -- `fir_bram.v` complete; engine and slave are port-frozen sketches for Week 2 |
+| Deliverable | Week | State |
+|---|---|---|
+| Kernel definition, with the ambiguities resolved in writing | 1 | [`docs/kernel_definition.md`](docs/kernel_definition.md) -- complete, **awaiting signatures** |
+| AXI4-Lite register map | 1 | [`docs/register_map.md`](docs/register_map.md) -- complete, **awaiting signatures** |
+| Register map as RTL and C headers, machine-checked against the document | 1 | [`rtl/fir_regs.vh`](rtl/fir_regs.vh), [`sw/driver/fir_regs.h`](sw/driver/fir_regs.h) -- passing |
+| Test vectors | 1 | [`vectors/`](vectors/) -- 13 sets, 28291 checks |
+| Python and C golden models | 1 | [`scripts/golden_model.py`](scripts/golden_model.py), [`sw/ref/`](sw/ref/) -- 56165 C checks pass |
+| Interface freeze record (now v1.1) | 1 | [`docs/interface_freeze.md`](docs/interface_freeze.md) -- generated, **awaiting signatures** |
+| **FIR engine RTL** | 2 | [`rtl/fir_engine.v`](rtl/fir_engine.v) -- complete; 13/13 vector sets pass |
+| **AXI4-Lite slave RTL** | 2 | [`rtl/fir_axi_lite.v`](rtl/fir_axi_lite.v) -- complete; 34/34 protocol checks pass |
+| **Whole IP** | 2 | [`rtl/fir_accel_top.v`](rtl/fir_accel_top.v) -- 13/13 sets pass through AXI, including 100 random blocks |
+| **Testbenches** | 2 | [`tb/`](tb/) -- engine, whole IP, protocol; logs in [`results/sim/`](results/sim/) |
+| **Driver** | 2 | [`sw/driver/fir_driver.c`](sw/driver/fir_driver.c) -- complete |
+| **Simulation driver tests** | 2 | [`sw/sim/`](sw/sim/) -- the unmodified driver against a C model of the IP, 28319 checks pass |
+| Day-0 check | 1 | [`docs/day0_check.md`](docs/day0_check.md) -- simulation substitute **done and logged**; the board half still needs a board |
+| Vitis application, block design, bitstream | 3 | not started |
+| Timing, resources, power, speed-up measurements | 4 | not started |
 
 ## The kernel
 
@@ -98,15 +105,20 @@ survive:
 
 ## Honesty about what is not verified yet
 
-* `rtl/fir_engine.v` and `rtl/fir_axi_lite.v` are sketches: ports and
-  behaviour are frozen, the bodies are Week 2 and will not synthesise as they
-  stand.
-* `docs/day0_check.md` is an unfilled template. It needs the board, and the
-  board has not been confirmed.
-* Every number in `docs/fir_engine_sketch.md` is an estimate, labelled as
-  one. Section 11 writes the Week 4 predictions down in advance, including
-  the prediction that the end-to-end speed-up will be **below 1**, so that
-  the measurements can contradict them.
+* **Nothing has been synthesised.** The RTL passes simulation; it has never
+  been through Vivado, so timing closure, utilization and power are still
+  the Week 1 estimates in `docs/fir_engine_sketch.md`, labelled as estimates.
+* **Nothing has run on a board.** No board has been confirmed. The Day-0
+  simulation substitute is done and logged, but every wall-clock number, the
+  cache setting and the real AXI latency still need hardware.
+* The AXI protocol checking is done by **our own** master BFM, not by AMD's
+  AXI Verification IP, which has assertions ours does not. That run is
+  Week 3.
+* Section 11 of the engine sketch writes the Week 4 predictions down in
+  advance, including the prediction that the end-to-end speed-up will be
+  **below 1**, so that the measurements can contradict them.
+* AI assistance is recorded in [`docs/ai_use.md`](docs/ai_use.md), including
+  what it wrote and the limits of the checks.
 
 ## Division of work
 
@@ -122,7 +134,7 @@ record, and both must be able to explain the whole project in the demo.
 | When | What |
 |---|---|
 | Week 1, days 1-2 | Install, Day-0 check, AXI4-Lite reading |
-| Week 1, days 3-5 | **Kernel definition, register map, engine sketch, golden model and vectors -- this commit.** Interface freeze; mentor checkpoint 1 |
-| Week 2 | Engine and slave RTL with all vector sets passing in simulation; C reference, driver, simulation driver tests |
+| Week 1, days 3-5 | Kernel definition, register map, engine sketch, golden model and vectors. Interface freeze; mentor checkpoint 1 -- done |
+| Week 2 | **Engine and slave RTL with all vector sets passing in simulation; C reference, driver, simulation driver tests -- done** |
 | Week 3 | Block design, constraints, bitstream, same driver on the board; 1000-block test; timing closure at 100 MHz |
 | Week 4 | Measurements, resources and power; rebuild from a fresh clone; report and demo |
