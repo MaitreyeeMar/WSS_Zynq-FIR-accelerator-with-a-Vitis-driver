@@ -36,12 +36,22 @@ FROZEN = [
     ("vectors/manifest.json",     "Hashes of every generated test vector"),
 ]
 
-HEADER = """# Interface freeze record -- v1.0
+VERSION = "1.1"
+
+CHANGES = """
+## Version history
+
+| Version | What changed | Why |
+|---|---|---|
+| 1.0 | First freeze: kernel definition with clarifications C1 to C4, the register map in three places, the driver API, the golden models and the vectors. | End of Week 1. |
+| 1.1 | `sw/driver/fir_driver.h` gains an optional `FIR_MMIO_HOOK` compile-time indirection around the two register accessors. Nothing else changed: no offset, no bit field, no reset value, no function signature, and `fir_driver.c` is byte-identical between the host-test build and the board build. | The simulation driver tests need a model of the IP that reacts to a register write before the driver's next read. The first attempt modelled the window as shared memory with a background thread; it raced with the driver's first status read and returned the previous run's results. Routing the two accessors into a synchronous model removes the race, and lets the model enforce rules plain memory cannot, such as rejecting a configuration write while busy. |
+"""
+
+HEADER = """# Interface freeze record -- v1.1
 
 **Project:** T-1, Zynq FIR accelerator with a Vitis driver
 
-This is the list of files frozen at the end of Week 1, with the SHA-256 of
-each. Both members sign this page; the hashes say precisely what they signed.
+This is the list of frozen files, with the SHA-256 of each. Both members sign this page; the hashes say precisely what they signed.
 
 Hashes are taken over the file content with line endings normalised to LF, so
 they are the same on Windows and on Linux. `.gitattributes` checks every text
@@ -116,7 +126,7 @@ def build() -> str:
     for rel, what in FROZEN:
         digest = sha256_lf(os.path.join(ROOT, rel))
         rows.append(f"| `{rel}` | `{digest}` | {what} |")
-    return HEADER + "\n".join(rows) + "\n" + FOOTER
+    return HEADER + "\n".join(rows) + "\n" + CHANGES + FOOTER
 
 
 def main() -> int:
