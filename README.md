@@ -44,6 +44,12 @@ unmodified for both the board and the simulation hook, under three language
 standards and two compilers, which is the "same unmodified driver source"
 acceptance criterion checked rather than asserted.
 
+Last full run (CI 50454405822, 19 December 2026): **5/5 Week 1 checks, 28,291
+vector checks, 56,165 C golden-model checks and 28,319 driver checks, all
+passing**, plus 12 clean driver builds, under gcc 13 and clang 21 with
+`-Wall -Wextra -Wconversion -pedantic -Werror` and no warnings, and a second
+pass of both C suites under AddressSanitizer and UndefinedBehaviorSanitizer.
+
 On plain Windows there is no C compiler, so the C steps report *skipped*
 rather than pretending to pass. Run them inside WSL:
 
