@@ -46,7 +46,7 @@ acceptance criterion checked rather than asserted.
 
 Last full run (CI 50454405822, 19 December 2026): **5/5 Week 1 checks, 28,291
 vector checks, 56,165 C golden-model checks and 28,319 driver checks, all
-passing**, plus 12 clean driver builds, under gcc 13 and clang 21 with
+passing**, plus 12 clean driver builds, under gcc 15.2 and clang 21.1 with
 `-Wall -Wextra -Wconversion -pedantic -Werror` and no warnings, and a second
 pass of both C suites under AddressSanitizer and UndefinedBehaviorSanitizer.
 
