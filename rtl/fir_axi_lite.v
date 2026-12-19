@@ -130,13 +130,21 @@ module fir_axi_lite #(
     wire rd_outbuf = (roff >= `FIR_OUT_BUF_OFFSET) &&
                      (roff <  (`FIR_OUT_BUF_OFFSET + 4*`FIR_OUT_BUF_WORDS));
 
-    wire [3:0] wr_coef_idx = woff[5:2];
-    wire [3:0] rd_coef_idx = roff[5:2];
-    wire [15:0] coef_rd    = coef_q[rd_coef_idx];
+    // The coefficient window does not start at 0, so the base has to come
+    // off before the index is taken. Taking woff[5:2] directly gives
+    // (k + 4) mod 16, which rotates the whole coefficient set and is
+    // invisible to a readback test, because the read is wrong the same way.
+    // vectors/impulse and vectors/impulse_ramp are what catch it.
+    wire [3:0]  wr_coef_idx = (woff - `FIR_COEF_OFFSET) >> 2;
+    wire [3:0]  rd_coef_idx = (roff - `FIR_COEF_OFFSET) >> 2;
+    wire [15:0] coef_rd     = coef_q[rd_coef_idx];
 
     // IN_BUF writes go straight at the block RAM port, for one cycle.
     assign inbuf_we   = do_write && wr_inbuf && !busy;
     assign inbuf_en   = inbuf_we;
+    // IN_BUF and OUT_BUF start at 0x400 and 0x800, both aligned to their own
+    // 1 KB size, so the low 8 word-address bits already are the index: no
+    // base subtraction is needed here, unlike the coefficients above.
     assign inbuf_addr = awaddr_q[9:2];
     assign inbuf_din  = wdata_q[15:0];
 
